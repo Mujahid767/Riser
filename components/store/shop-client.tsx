@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { SlidersHorizontal, Grid3X3, LayoutList, X, ChevronDown } from "lucide-react";
 import ProductCard from "@/components/product/product-card";
 import type { SeedProduct } from "@/lib/utils/seed-products";
 import { cn } from "@/lib/utils";
-import { isSpecialEdition, SPECIAL_EDITION_SLUG } from "@/lib/products/special-edition";
+import {
+  isSpecialEdition,
+  normalizeStoreCategory,
+  SPECIAL_EDITION_SLUG,
+} from "@/lib/products/special-edition";
 
 const CATEGORIES = [
   { value: "all", label: "All Pieces" },
@@ -44,18 +48,19 @@ export default function ShopClient({
   searchQuery,
   initialCategory,
 }: ShopClientProps) {
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory || "all");
+  const normalizedInitialCategory = normalizeStoreCategory(initialCategory);
+  const [prevInitialCategory, setPrevInitialCategory] = useState(normalizedInitialCategory);
+  const [selectedCategory, setSelectedCategory] = useState(normalizedInitialCategory);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState(15000);
   const [sortBy, setSortBy] = useState("newest");
   const [filterOpen, setFilterOpen] = useState(false);
   const [viewGrid, setViewGrid] = useState<"2" | "3" | "4">("4");
 
-  useEffect(() => {
-    if (initialCategory) {
-      setSelectedCategory(initialCategory);
-    }
-  }, [initialCategory]);
+  if (normalizedInitialCategory !== prevInitialCategory) {
+    setPrevInitialCategory(normalizedInitialCategory);
+    setSelectedCategory(normalizedInitialCategory);
+  }
 
   const toggleSize = (size: string) => {
     setSelectedSizes((prev) =>

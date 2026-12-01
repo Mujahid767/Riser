@@ -6,6 +6,16 @@
  */
 export const SPECIAL_EDITION_TAG = "special-edition";
 export const SPECIAL_EDITION_SLUG = "special-edition";
+export const SPECIAL_EDITION_HREF_SLUG = "special-category";
+
+export function isSpecialEditionCategory(category?: string | null): boolean {
+  return category === SPECIAL_EDITION_SLUG || category === SPECIAL_EDITION_HREF_SLUG;
+}
+
+export function normalizeStoreCategory(category?: string | null): string {
+  if (!category) return "all";
+  return isSpecialEditionCategory(category) ? SPECIAL_EDITION_SLUG : category;
+}
 
 export const NEW_ARRIVAL_TABS = [
   { label: "ALL NEW DROPS", category: "all" },

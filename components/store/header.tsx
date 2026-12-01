@@ -15,11 +15,18 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/lib/cart/cart-store";
+import { SPECIAL_EDITION_HREF_SLUG } from "@/lib/products/special-edition";
+
+const SPECIAL_EDITION_HREF = `/shop?category=${SPECIAL_EDITION_HREF_SLUG}`;
 
 const NAV_LINKS = [
   {
     label: "ALL PIECES",
     href: "/shop",
+  },
+  {
+    label: "SPECIAL EDITION",
+    href: SPECIAL_EDITION_HREF,
   },
   {
     label: "NAYRA & SKIRT",
@@ -125,7 +132,7 @@ export default function Header() {
             </button>
 
             {/* Logo: D'YAVOL X Architectural Style */}
-            <Link href="/" className="flex flex-col items-start group select-none py-1">
+            <Link href="/" className="flex flex-col items-start group select-none py-1 shrink-0">
               <span className="font-sans text-2xl sm:text-3xl font-black text-brand-500 lg:text-white tracking-[0.3em] leading-none transition-colors lg:group-hover:text-brand-500">
                 RISER
               </span>
@@ -135,7 +142,7 @@ export default function Header() {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-6 xl:gap-8" ref={dropdownRef}>
+            <nav className="hidden lg:flex items-center gap-3 xl:gap-5 2xl:gap-7" ref={dropdownRef}>
               {NAV_LINKS.map((link) => (
                 <div key={link.label} className="relative group">
                   {link.children ? (
@@ -145,7 +152,7 @@ export default function Header() {
                       }
                       onMouseEnter={() => setActiveDropdown(link.label)}
                       className={cn(
-                        "flex items-center gap-1.5 py-2 text-[11px] font-mono tracking-[0.22em] uppercase font-bold transition-colors cursor-pointer",
+                        "flex items-center gap-1.5 py-2 whitespace-nowrap text-[9.5px] xl:text-[11px] font-mono tracking-[0.08em] xl:tracking-[0.16em] 2xl:tracking-[0.22em] uppercase font-bold transition-colors cursor-pointer",
                         activeDropdown === link.label
                           ? "text-white"
                           : "text-neutral-400 hover:text-white"
@@ -163,7 +170,7 @@ export default function Header() {
                     <Link
                       href={link.href}
                       className={cn(
-                        "relative py-2 text-[11px] font-mono tracking-[0.22em] uppercase font-bold transition-colors flex items-center gap-1.5",
+                        "relative py-2 whitespace-nowrap text-[9.5px] xl:text-[11px] font-mono tracking-[0.08em] xl:tracking-[0.16em] 2xl:tracking-[0.22em] uppercase font-bold transition-colors flex items-center gap-1.5",
                         pathname === link.href ? "text-white" : "text-neutral-400 hover:text-white"
                       )}
                     >
@@ -209,7 +216,7 @@ export default function Header() {
             </nav>
 
             {/* Right Icons: Search, Wishlist, Account, Bag */}
-            <div className="flex items-center gap-2 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
               {/* Search Button */}
               <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
@@ -277,8 +284,17 @@ export default function Header() {
               <div className="flex items-center gap-2 mt-3 text-[10px] font-mono text-neutral-500 uppercase tracking-widest overflow-x-auto scrollbar-none">
                 <span>QUICK FILTERS:</span>
                 <Link
+                  href={SPECIAL_EDITION_HREF}
+                  onClick={() => setIsSearchOpen(false)}
+                  className="text-neutral-300 hover:text-white underline underline-offset-4 shrink-0"
+                >
+                  Special Edition
+                </Link>
+                <span>•</span>
+                <Link
                   href="/shop?category=nayra-dress-skirt"
-                  className="text-neutral-400 hover:text-white underline underline-offset-4"
+                  onClick={() => setIsSearchOpen(false)}
+                  className="text-neutral-400 hover:text-white underline underline-offset-4 shrink-0"
                 >
                   Nayra & Skirt
                 </Link>
@@ -354,6 +370,15 @@ export default function Header() {
                     SIGNATURE CATEGORIES
                   </p>
                   <ul className="space-y-3 font-mono text-sm tracking-wider uppercase">
+                    <li>
+                      <Link
+                        href={SPECIAL_EDITION_HREF}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="text-amber-300 hover:text-amber-200 flex items-center justify-between py-1"
+                      >
+                        <span>Special Edition</span>
+                      </Link>
+                    </li>
                     <li>
                       <Link
                         href="/shop?category=nayra-dress-skirt"
