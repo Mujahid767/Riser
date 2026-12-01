@@ -5,9 +5,11 @@ import { SlidersHorizontal, Grid3X3, LayoutList, X, ChevronDown } from "lucide-r
 import ProductCard from "@/components/product/product-card";
 import type { SeedProduct } from "@/lib/utils/seed-products";
 import { cn } from "@/lib/utils";
+import { isSpecialEdition, SPECIAL_EDITION_SLUG } from "@/lib/products/special-edition";
 
 const CATEGORIES = [
   { value: "all", label: "All Pieces" },
+  { value: SPECIAL_EDITION_SLUG, label: "Special Edition" },
   { value: "nayra-dress-skirt", label: "Nayra & Skirt" },
   { value: "baby-frock", label: "Baby Frocks" },
   { value: "baby-party-frock", label: "Baby Party Frock" },
@@ -77,7 +79,11 @@ export default function ShopClient({
 
     // Category
     if (selectedCategory !== "all") {
-      items = items.filter((p) => p.category === selectedCategory);
+      items = items.filter((p) =>
+        selectedCategory === SPECIAL_EDITION_SLUG
+          ? isSpecialEdition(p.tags)
+          : p.category === selectedCategory
+      );
     }
 
     // Sizes

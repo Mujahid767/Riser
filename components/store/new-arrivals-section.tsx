@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
 import ProductCard from "@/components/product/product-card";
+import FramedRiserImage from "@/components/ui/framed-riser-image";
 import type { StoreProduct } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import type { SiteContent } from "@/lib/cms/types";
+import { isSpecialEdition, SPECIAL_EDITION_SLUG } from "@/lib/products/special-edition";
 
 const TABS = [
   { label: "ALL NEW DROPS", category: "all" },
+  { label: "SPECIAL EDITION", category: SPECIAL_EDITION_SLUG },
   { label: "NAYRA & SKIRT", category: "nayra-dress-skirt" },
   { label: "BABY FROCKS", category: "baby-frock" },
   { label: "BABY PARTY FROCK", category: "baby-party-frock" },
@@ -19,6 +22,13 @@ const TABS = [
   { label: "SHORT TOPS", category: "short-tops" },
   { label: "ADULT ONE-PIECE", category: "adult-one-piece" },
 ];
+
+/** A product belongs to a tab by its category OR (for Special Edition) by its special-edition tag. */
+function matchesTab(product: StoreProduct, category: string): boolean {
+  if (category === "all") return true;
+  if (category === SPECIAL_EDITION_SLUG) return isSpecialEdition(product.tags);
+  return product.category === category;
+}
 
 export default function NewArrivalsSection({
   copy,
@@ -34,7 +44,7 @@ export default function NewArrivalsSection({
   const visibleTabs = TABS.filter(
     (tab) =>
       tab.category === "all" ||
-      (!hiddenSet.has(tab.category) && allProducts.some((p) => p.category === tab.category))
+      (!hiddenSet.has(tab.category) && allProducts.some((p) => matchesTab(p, tab.category)))
   );
 
   const maxProducts = 24;
@@ -46,7 +56,13 @@ export default function NewArrivalsSection({
   const filteredProducts =
     activeTab === "all"
       ? fallbackPool.slice(0, maxProducts)
-      : allProducts.filter((p) => p.category === activeTab).slice(0, maxProducts);
+      : allProducts.filter((p) => matchesTab(p, activeTab)).slice(0, maxProducts);
+
+  /** Photo shown on each category card: the newest product photo in that category. */
+  function coverFor(category: string): StoreProduct | undefined {
+    const pool = category === "all" ? fallbackPool : allProducts.filter((p) => matchesTab(p, category));
+    return pool.find((p) => Boolean(p.imageUrl));
+  }
 
   return (
     <section className="py-8 sm:py-12 bg-[#09090d] border-b border-white/10 select-none">
@@ -72,22 +88,86 @@ export default function NewArrivalsSection({
           </Link>
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-5 scrollbar-none">
-          {visibleTabs.map((tab) => (
-            <button
-              key={tab.category}
-              onClick={() => setActiveTab(tab.category)}
-              className={cn(
-                "px-3.5 py-2 text-[10px] sm:text-xs font-mono tracking-[0.18em] uppercase font-bold transition-all whitespace-nowrap cursor-pointer border",
-                activeTab === tab.category
-                  ? "bg-white text-black border-white shadow-lg shadow-white/10"
-                  : "bg-white/5 text-neutral-400 border-white/10 hover:border-white/30 hover:text-white"
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* Category photo cards (compact, horizontally scrollable on phones) */}
+        <div
+          className="flex items-start gap-2.5 sm:gap-3 overflow-x-auto pb-2 mb-5 scrollbar-none snap-x"
+          role="tablist"
+          aria-label="Browse by category"
+        >
+          {visibleTabs.map((tab) => {
+            const active = activeTab === tab.category;
+            const special = tab.category === SPECIAL_EDITION_SLUG;
+            const cover = coverFor(tab.category);
+            return (
+              <button
+                key={tab.category}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.category)}
+                className="group snap-start shrink-0 w-[76px] sm:w-[96px] text-center cursor-pointer"
+              >
+                <span
+                  className={cn(
+                    "relative block aspect-[4/5] w-full overflow-hidden border-2 bg-neutral-950 transition-all",
+                    active
+                      ? special
+                        ? "border-amber-300 shadow-lg shadow-amber-300/20"
+                        : "border-white shadow-lg shadow-white/10"
+                      : special
+                      ? "border-amber-300/50 group-hover:border-amber-300"
+                      : "border-white/15 group-hover:border-white/40"
+                  )}
+                >
+                  {cover ? (
+                    <span
+                      className={cn(
+                        "absolute inset-0 transition-opacity",
+                        active ? "opacity-100" : "opacity-75 group-hover:opacity-100"
+                      )}
+                    >
+                      <FramedRiserImage
+                        src={cover.imageUrl}
+                        alt=""
+                        framing={cover.imageFraming?.[cover.imageUrl]}
+                        containerAspect={4 / 5}
+                        sizes="96px"
+                        loading="lazy"
+                      />
+                    </span>
+                  ) : (
+                    <span className="absolute inset-0 bg-gradient-to-b from-neutral-800 to-neutral-950" />
+                  )}
+                  <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent pointer-events-none" />
+                  {special && (
+                    <span className="absolute top-1 left-1 inline-flex items-center justify-center w-4 h-4 bg-amber-300 text-black">
+                      <Sparkles className="w-2.5 h-2.5" />
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={cn(
+                    "mt-1.5 block min-h-[2.4em] text-[9px] sm:text-[10px] leading-tight font-mono tracking-[0.06em] uppercase font-bold break-words",
+                    active
+                      ? special
+                        ? "text-amber-300"
+                        : "text-white"
+                      : special
+                      ? "text-amber-200/80 group-hover:text-amber-200"
+                      : "text-neutral-400 group-hover:text-white"
+                  )}
+                >
+                  {tab.label}
+                </span>
+                <span
+                  className={cn(
+                    "mt-0.5 mx-auto block h-0.5 transition-all",
+                    active ? (special ? "w-6 bg-amber-300" : "w-6 bg-white") : "w-0 bg-transparent"
+                  )}
+                />
+              </button>
+            );
+          })}
         </div>
 
         {/* Product Grid */}

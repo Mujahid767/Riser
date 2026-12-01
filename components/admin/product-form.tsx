@@ -14,6 +14,7 @@ import ImagePicker from "@/components/admin/image-picker";
 import ImageCropModal from "@/components/admin/image-crop-modal";
 import FramedRiserImage from "@/components/ui/framed-riser-image";
 import type { ImageFraming } from "@/lib/images/framing";
+import { isSpecialEdition, withSpecialEditionTag } from "@/lib/products/special-edition";
 import { X, Plus, Crop } from "lucide-react";
 
 type Mode = "new" | "edit";
@@ -659,10 +660,44 @@ export default function ProductForm({ mode, initial }: Props) {
                 <span className="text-sm text-neutral-300 group-hover:text-white transition-colors">{label}</span>
               </label>
             ))}
+
+            {/* Special Edition — works together with the category above (OR condition) */}
+            <div className="pt-3 mt-1 border-t border-white/10">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isSpecialEdition(data.tags)}
+                onClick={() =>
+                  set({ tags: withSpecialEditionTag(data.tags, !isSpecialEdition(data.tags)) })
+                }
+                className="flex items-center gap-3 cursor-pointer group text-left"
+              >
+                <span
+                  className={`w-10 h-5 border flex items-center px-0.5 transition-colors shrink-0 ${
+                    isSpecialEdition(data.tags)
+                      ? "bg-amber-300 border-amber-300"
+                      : "bg-transparent border-white/20"
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-4 transition-all ${
+                      isSpecialEdition(data.tags) ? "bg-black translate-x-5" : "bg-white/30"
+                    }`}
+                  />
+                </span>
+                <span className="text-sm text-neutral-300 group-hover:text-white transition-colors">
+                  Special Edition
+                </span>
+              </button>
+              <p className="text-[11px] text-neutral-500 mt-1.5 leading-snug">
+                Also lists this product under &quot;Special Edition&quot; on the homepage and shop. It stays in
+                its selected category too.
+              </p>
+            </div>
           </section>
+
         </div>
       </div>
     </div>
   );
 }
-

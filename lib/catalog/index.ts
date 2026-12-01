@@ -2,6 +2,7 @@ import { cache } from "react";
 import prisma from "@/lib/db";
 import { normalizeSizeStock, type AdminProduct, type ProductColor } from "@/lib/products/types";
 import { normalizeImageFramingMap } from "@/lib/images/framing";
+import { isSpecialEdition } from "@/lib/products/special-edition";
 import { SEED_PRODUCTS, type SeedProduct } from "@/lib/utils/seed-products";
 import { Decimal } from "@prisma/client/runtime/library";
 
@@ -153,6 +154,8 @@ export function filterByCategory(
         (p) =>
           p.category === "two-piece-kids" || p.category === "adult-two-piece"
       );
+    case "special-edition":
+      return list.filter((p) => isSpecialEdition(p.tags));
     default:
       return list.filter((p) => p.category === category);
   }
