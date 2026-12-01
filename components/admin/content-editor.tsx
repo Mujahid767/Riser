@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { SiteContent, TrustItem } from "@/lib/cms/types";
 import ImagePicker from "@/components/admin/image-picker";
+import { NEW_ARRIVAL_TABS } from "@/lib/products/special-edition";
 
 const SECTIONS = [
   ["announcement", "Top bar"],
@@ -457,16 +458,109 @@ export default function ContentEditor({ initial }: { initial: SiteContent }) {
 
           {section === "drops" && (
             <>
-              <Field label="New arrivals eyebrow" value={content.newArrivals.eyebrow} onChange={(eyebrow) => setContent({ ...content, newArrivals: { ...content.newArrivals, eyebrow } })} />
-              <Field label="New arrivals title" value={content.newArrivals.title} onChange={(title) => setContent({ ...content, newArrivals: { ...content.newArrivals, title } })} />
-              <Field label="New arrivals link" value={content.newArrivals.linkLabel} onChange={(linkLabel) => setContent({ ...content, newArrivals: { ...content.newArrivals, linkLabel } })} />
-              <Field label="Bespoke eyebrow" value={content.newArrivals.bannerEyebrow} onChange={(bannerEyebrow) => setContent({ ...content, newArrivals: { ...content.newArrivals, bannerEyebrow } })} />
-              <Field label="Bespoke title" value={content.newArrivals.bannerTitle} onChange={(bannerTitle) => setContent({ ...content, newArrivals: { ...content.newArrivals, bannerTitle } })} />
-              <Field label="Bespoke text" value={content.newArrivals.bannerBody} onChange={(bannerBody) => setContent({ ...content, newArrivals: { ...content.newArrivals, bannerBody } })} multiline />
-              <Field label="Bespoke button" value={content.newArrivals.bannerCta} onChange={(bannerCta) => setContent({ ...content, newArrivals: { ...content.newArrivals, bannerCta } })} />
-              <Field label="Best sellers eyebrow" value={content.bestSellers.eyebrow} onChange={(eyebrow) => setContent({ ...content, bestSellers: { ...content.bestSellers, eyebrow } })} />
-              <Field label="Best sellers title" value={content.bestSellers.title} onChange={(title) => setContent({ ...content, bestSellers: { ...content.bestSellers, title } })} />
-              <Field label="Best sellers link" value={content.bestSellers.linkLabel} onChange={(linkLabel) => setContent({ ...content, bestSellers: { ...content.bestSellers, linkLabel } })} />
+              <div className="space-y-4">
+                <div>
+                  <p className="text-white font-semibold">Homepage Category Card Photos</p>
+                  <p className="text-neutral-500 text-xs mt-0.5">
+                    Set the display photo shown on each quick-filter card (All New Drops, Special Edition, Baby Frocks, etc.). Leave blank to use the latest product photo automatically.
+                  </p>
+                </div>
+                {NEW_ARRIVAL_TABS.filter(
+                  (tab) =>
+                    !content.categories.cards.find((c) => c.slug === tab.category)?.hidden
+                ).map((tab) => {
+                  const key = tab.category;
+                  const tabImg = content.newArrivals.tabImages?.[key] ?? "";
+                  const tabFraming = content.newArrivals.tabFramings?.[key];
+                  return (
+                    <div key={key} className="border border-white/10 p-4 space-y-2">
+                      <ImagePicker
+                        label={tab.label}
+                        value={tabImg}
+                        framing={tabFraming}
+                        enableCropEditor
+                        onChange={(url) => {
+                          const nextImages = { ...(content.newArrivals.tabImages ?? {}) };
+                          const nextFramings = { ...(content.newArrivals.tabFramings ?? {}) };
+                          if (url) {
+                            nextImages[key] = url;
+                          } else {
+                            delete nextImages[key];
+                            delete nextFramings[key];
+                          }
+                          setContent({
+                            ...content,
+                            newArrivals: {
+                              ...content.newArrivals,
+                              tabImages: nextImages,
+                              tabFramings: nextFramings,
+                            },
+                          });
+                        }}
+                        onFramingChange={(framing) =>
+                          setContent({
+                            ...content,
+                            newArrivals: {
+                              ...content.newArrivals,
+                              tabFramings: {
+                                ...(content.newArrivals.tabFramings ?? {}),
+                                [key]: framing,
+                              },
+                            },
+                          })
+                        }
+                        onSelectWithFraming={(url, framing) =>
+                          setContent({
+                            ...content,
+                            newArrivals: {
+                              ...content.newArrivals,
+                              tabImages: {
+                                ...(content.newArrivals.tabImages ?? {}),
+                                [key]: url,
+                              },
+                              tabFramings: {
+                                ...(content.newArrivals.tabFramings ?? {}),
+                                [key]: framing,
+                              },
+                            },
+                          })
+                        }
+                        onMediaDeleted={(deletedUrl) => {
+                          const nextImages = { ...(content.newArrivals.tabImages ?? {}) };
+                          const nextFramings = { ...(content.newArrivals.tabFramings ?? {}) };
+                          for (const [k, v] of Object.entries(nextImages)) {
+                            if (v === deletedUrl) {
+                              delete nextImages[k];
+                              delete nextFramings[k];
+                            }
+                          }
+                          setContent({
+                            ...content,
+                            newArrivals: {
+                              ...content.newArrivals,
+                              tabImages: nextImages,
+                              tabFramings: nextFramings,
+                            },
+                          });
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="pt-4 border-t border-white/10 space-y-4">
+                <Field label="New arrivals eyebrow" value={content.newArrivals.eyebrow} onChange={(eyebrow) => setContent({ ...content, newArrivals: { ...content.newArrivals, eyebrow } })} />
+                <Field label="New arrivals title" value={content.newArrivals.title} onChange={(title) => setContent({ ...content, newArrivals: { ...content.newArrivals, title } })} />
+                <Field label="New arrivals link" value={content.newArrivals.linkLabel} onChange={(linkLabel) => setContent({ ...content, newArrivals: { ...content.newArrivals, linkLabel } })} />
+                <Field label="Bespoke eyebrow" value={content.newArrivals.bannerEyebrow} onChange={(bannerEyebrow) => setContent({ ...content, newArrivals: { ...content.newArrivals, bannerEyebrow } })} />
+                <Field label="Bespoke title" value={content.newArrivals.bannerTitle} onChange={(bannerTitle) => setContent({ ...content, newArrivals: { ...content.newArrivals, bannerTitle } })} />
+                <Field label="Bespoke text" value={content.newArrivals.bannerBody} onChange={(bannerBody) => setContent({ ...content, newArrivals: { ...content.newArrivals, bannerBody } })} multiline />
+                <Field label="Bespoke button" value={content.newArrivals.bannerCta} onChange={(bannerCta) => setContent({ ...content, newArrivals: { ...content.newArrivals, bannerCta } })} />
+                <Field label="Best sellers eyebrow" value={content.bestSellers.eyebrow} onChange={(eyebrow) => setContent({ ...content, bestSellers: { ...content.bestSellers, eyebrow } })} />
+                <Field label="Best sellers title" value={content.bestSellers.title} onChange={(title) => setContent({ ...content, bestSellers: { ...content.bestSellers, title } })} />
+                <Field label="Best sellers link" value={content.bestSellers.linkLabel} onChange={(linkLabel) => setContent({ ...content, bestSellers: { ...content.bestSellers, linkLabel } })} />
+              </div>
             </>
           )}
 

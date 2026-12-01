@@ -261,6 +261,8 @@ export const defaultSiteContent: SiteContent = {
     bannerBody:
       "We offer bespoke customization on Nayra suits, baby gala frocks, and adult three-piece sets.",
     bannerCta: "INQUIRE ATELIER",
+    tabImages: {},
+    tabFramings: {},
   },
   bestSellers: {
     eyebrow: "THE ICONIC VAULT",

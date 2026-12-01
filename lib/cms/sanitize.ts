@@ -1,5 +1,9 @@
 import { defaultSiteContent } from "./defaults";
 import type { CategoryCard, HeroSlide, OutletLocation, SiteContent, TrustItem } from "./types";
+import { normalizeSingleFraming, type ImageFraming } from "@/lib/images/framing";
+import { NEW_ARRIVAL_TABS } from "@/lib/products/special-edition";
+
+const VALID_NEW_ARRIVAL_TAB_KEYS = new Set<string>(NEW_ARRIVAL_TABS.map((t) => t.category));
 
 const TRUST_ICONS = new Set<TrustItem["icon"]>([
   "shield",
@@ -29,6 +33,41 @@ function image(value: unknown, fallback: string): string {
   if (url.startsWith("/uploads/") && /^\/uploads\/[a-zA-Z0-9._/-]+$/.test(url)) return url;
   if (/^https:\/\/[^\s]+$/.test(url)) return url;
   return fallback;
+}
+
+function optionalImage(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const url = value.trim();
+  if (!url || url.length > 800) return undefined;
+  if (url.startsWith("/uploads/") && /^\/uploads\/[a-zA-Z0-9._/-]+$/.test(url)) return url;
+  if (/^https:\/\/[^\s]+$/.test(url)) return url;
+  return undefined;
+}
+
+function sanitizeTabMedia(
+  rawImages: unknown,
+  rawFramings: unknown
+): { tabImages: Record<string, string>; tabFramings: Record<string, ImageFraming> } {
+  const tabImages: Record<string, string> = {};
+  const tabFramings: Record<string, ImageFraming> = {};
+
+  if (rawImages && typeof rawImages === "object" && !Array.isArray(rawImages)) {
+    for (const [k, v] of Object.entries(rawImages as Record<string, unknown>)) {
+      if (!VALID_NEW_ARRIVAL_TAB_KEYS.has(k)) continue;
+      const cleanUrl = optionalImage(v);
+      if (cleanUrl) tabImages[k] = cleanUrl;
+    }
+  }
+
+  if (rawFramings && typeof rawFramings === "object" && !Array.isArray(rawFramings)) {
+    for (const [k, v] of Object.entries(rawFramings as Record<string, unknown>)) {
+      if (!tabImages[k]) continue;
+      const cleanFraming = normalizeSingleFraming(v);
+      if (cleanFraming) tabFramings[k] = cleanFraming;
+    }
+  }
+
+  return { tabImages, tabFramings };
 }
 
 function href(value: unknown, fallback: string): string {
@@ -207,6 +246,7 @@ export function sanitizeContent(input: unknown): SiteContent {
       bannerTitle: text(source.newArrivals?.bannerTitle, base.newArrivals.bannerTitle, 140),
       bannerBody: text(source.newArrivals?.bannerBody, base.newArrivals.bannerBody, 300),
       bannerCta: text(source.newArrivals?.bannerCta, base.newArrivals.bannerCta, 40),
+      ...sanitizeTabMedia(source.newArrivals?.tabImages, source.newArrivals?.tabFramings),
     },
     bestSellers: {
       eyebrow: text(source.bestSellers?.eyebrow, base.bestSellers.eyebrow, 80),

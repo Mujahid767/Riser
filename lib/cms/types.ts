@@ -81,6 +81,10 @@ export type SiteContent = {
     bannerTitle: string;
     bannerBody: string;
     bannerCta: string;
+    /** Optional admin-set display photo URL per homepage category tab key */
+    tabImages?: Record<string, string>;
+    /** Optional non-destructive framing settings per homepage category tab key */
+    tabFramings?: Record<string, ImageFraming>;
   };
   bestSellers: {
     eyebrow: string;

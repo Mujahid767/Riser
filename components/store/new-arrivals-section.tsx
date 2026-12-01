@@ -8,20 +8,12 @@ import FramedRiserImage from "@/components/ui/framed-riser-image";
 import type { StoreProduct } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import type { SiteContent } from "@/lib/cms/types";
-import { isSpecialEdition, SPECIAL_EDITION_SLUG } from "@/lib/products/special-edition";
-
-const TABS = [
-  { label: "ALL NEW DROPS", category: "all" },
-  { label: "SPECIAL EDITION", category: SPECIAL_EDITION_SLUG },
-  { label: "NAYRA & SKIRT", category: "nayra-dress-skirt" },
-  { label: "BABY FROCKS", category: "baby-frock" },
-  { label: "BABY PARTY FROCK", category: "baby-party-frock" },
-  { label: "KIDS TWO-PIECE", category: "two-piece-kids" },
-  { label: "THREE-PIECE SUITS", category: "three-piece-kids" },
-  { label: "TWO-PIECE CO-ORDS", category: "adult-two-piece" },
-  { label: "SHORT TOPS", category: "short-tops" },
-  { label: "ADULT ONE-PIECE", category: "adult-one-piece" },
-];
+import type { ImageFraming } from "@/lib/images/framing";
+import {
+  isSpecialEdition,
+  NEW_ARRIVAL_TABS,
+  SPECIAL_EDITION_SLUG,
+} from "@/lib/products/special-edition";
 
 /** A product belongs to a tab by its category OR (for Special Edition) by its special-edition tag. */
 function matchesTab(product: StoreProduct, category: string): boolean {
@@ -41,27 +33,57 @@ export default function NewArrivalsSection({
 }) {
   const [activeTab, setActiveTab] = useState("all");
   const hiddenSet = new Set(hiddenCategories);
-  const visibleTabs = TABS.filter(
+
+  // Always show All New Drops first and Special Edition second (even before items are tagged);
+  // keep individual product category tabs visible whenever not hidden and stocked with products.
+  const visibleTabs = NEW_ARRIVAL_TABS.filter(
     (tab) =>
       tab.category === "all" ||
+      tab.category === SPECIAL_EDITION_SLUG ||
       (!hiddenSet.has(tab.category) && allProducts.some((p) => matchesTab(p, tab.category)))
   );
 
   const maxProducts = 24;
   const highlighted = allProducts.filter((p) => p.isNew || p.isBestSeller);
-  const fallbackPool = highlighted.length >= maxProducts
-    ? highlighted
-    : [...highlighted, ...allProducts.filter((p) => !p.isNew && !p.isBestSeller)];
+  const fallbackPool =
+    highlighted.length >= maxProducts
+      ? highlighted
+      : [...highlighted, ...allProducts.filter((p) => !p.isNew && !p.isBestSeller)];
 
   const filteredProducts =
     activeTab === "all"
       ? fallbackPool.slice(0, maxProducts)
       : allProducts.filter((p) => matchesTab(p, activeTab)).slice(0, maxProducts);
 
-  /** Photo shown on each category card: the newest product photo in that category. */
-  function coverFor(category: string): StoreProduct | undefined {
-    const pool = category === "all" ? fallbackPool : allProducts.filter((p) => matchesTab(p, category));
-    return pool.find((p) => Boolean(p.imageUrl));
+  // Resolve each card's cover photo: prefer admin-configured CMS photo + framing, else distinct fallback.
+  const customTabUrls = copy.tabImages ?? {};
+  const customTabFramings = copy.tabFramings ?? {};
+  const usedFallbackUrls = new Set<string>(Object.values(customTabUrls).filter(Boolean));
+
+  const resolvedCovers = new Map<string, { url: string; framing?: ImageFraming }>();
+  for (const tab of visibleTabs) {
+    const customUrl = customTabUrls[tab.category]?.trim();
+    if (customUrl) {
+      resolvedCovers.set(tab.category, {
+        url: customUrl,
+        framing: customTabFramings[tab.category],
+      });
+      continue;
+    }
+
+    const pool =
+      tab.category === "all"
+        ? fallbackPool
+        : allProducts.filter((p) => matchesTab(p, tab.category));
+    const distinct = pool.find((p) => p.imageUrl && !usedFallbackUrls.has(p.imageUrl));
+    const chosen = distinct ?? pool.find((p) => Boolean(p.imageUrl));
+    if (chosen?.imageUrl) {
+      usedFallbackUrls.add(chosen.imageUrl);
+      resolvedCovers.set(tab.category, {
+        url: chosen.imageUrl,
+        framing: chosen.imageFraming?.[chosen.imageUrl],
+      });
+    }
   }
 
   return (
@@ -88,7 +110,7 @@ export default function NewArrivalsSection({
           </Link>
         </div>
 
-        {/* Category photo cards (compact, horizontally scrollable on phones) */}
+        {/* Category photo cards (compact horizontal strip tuned for phone shoppers) */}
         <div
           className="flex items-start gap-2.5 sm:gap-3 overflow-x-auto pb-2 mb-5 scrollbar-none snap-x"
           role="tablist"
@@ -97,7 +119,7 @@ export default function NewArrivalsSection({
           {visibleTabs.map((tab) => {
             const active = activeTab === tab.category;
             const special = tab.category === SPECIAL_EDITION_SLUG;
-            const cover = coverFor(tab.category);
+            const cover = resolvedCovers.get(tab.category);
             return (
               <button
                 key={tab.category}
@@ -123,20 +145,22 @@ export default function NewArrivalsSection({
                     <span
                       className={cn(
                         "absolute inset-0 transition-opacity",
-                        active ? "opacity-100" : "opacity-75 group-hover:opacity-100"
+                        active ? "opacity-100" : "opacity-80 group-hover:opacity-100"
                       )}
                     >
                       <FramedRiserImage
-                        src={cover.imageUrl}
+                        src={cover.url}
                         alt=""
-                        framing={cover.imageFraming?.[cover.imageUrl]}
+                        framing={cover.framing}
                         containerAspect={4 / 5}
                         sizes="96px"
                         loading="lazy"
                       />
                     </span>
                   ) : (
-                    <span className="absolute inset-0 bg-gradient-to-b from-neutral-800 to-neutral-950" />
+                    <span className="absolute inset-0 bg-gradient-to-b from-neutral-800 to-neutral-950 flex items-center justify-center">
+                      {special && <Sparkles className="w-5 h-5 text-amber-300/70" />}
+                    </span>
                   )}
                   <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent pointer-events-none" />
                   {special && (
@@ -171,11 +195,29 @@ export default function NewArrivalsSection({
         </div>
 
         {/* Product Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {filteredProducts.map((product, idx) => (
-            <ProductCard key={product.id} {...product} priority={idx < 4} />
-          ))}
-        </div>
+        {filteredProducts.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {filteredProducts.map((product, idx) => (
+              <ProductCard key={product.id} {...product} priority={idx < 4} />
+            ))}
+          </div>
+        ) : (
+          <div className="border border-white/10 bg-[#0c0c11] p-10 text-center space-y-3">
+            <p className="text-xs font-mono tracking-[0.2em] uppercase text-amber-300">
+              SPECIAL EDITION CURATION
+            </p>
+            <p className="text-sm text-neutral-300 max-w-md mx-auto">
+              Our Special Edition pieces are coming shortly. Explore all new drops in the meantime.
+            </p>
+            <button
+              type="button"
+              onClick={() => setActiveTab("all")}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-black text-xs font-bold uppercase tracking-[0.18em] hover:bg-neutral-200 transition-colors"
+            >
+              Show All Drops
+            </button>
+          </div>
+        )}
 
         {/* Bottom Banner */}
         <div className="mt-16 p-8 border border-white/10 bg-[#0c0c11] flex flex-col sm:flex-row items-center justify-between gap-6">

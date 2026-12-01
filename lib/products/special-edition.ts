@@ -7,6 +7,19 @@
 export const SPECIAL_EDITION_TAG = "special-edition";
 export const SPECIAL_EDITION_SLUG = "special-edition";
 
+export const NEW_ARRIVAL_TABS = [
+  { label: "ALL NEW DROPS", category: "all" },
+  { label: "SPECIAL EDITION", category: SPECIAL_EDITION_SLUG },
+  { label: "NAYRA & SKIRT", category: "nayra-dress-skirt" },
+  { label: "BABY FROCKS", category: "baby-frock" },
+  { label: "BABY PARTY FROCK", category: "baby-party-frock" },
+  { label: "KIDS TWO-PIECE", category: "two-piece-kids" },
+  { label: "THREE-PIECE SUITS", category: "three-piece-kids" },
+  { label: "TWO-PIECE CO-ORDS", category: "adult-two-piece" },
+  { label: "SHORT TOPS", category: "short-tops" },
+  { label: "ADULT ONE-PIECE", category: "adult-one-piece" },
+] as const;
+
 export function isSpecialEdition(tags?: readonly string[] | null): boolean {
   return Array.isArray(tags) && tags.some((t) => t === SPECIAL_EDITION_TAG);
 }

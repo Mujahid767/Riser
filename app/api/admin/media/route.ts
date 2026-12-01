@@ -143,6 +143,7 @@ export async function DELETE(request: Request) {
   const usedInCms =
     content.hero.some((h) => h.image === existing.url) ||
     content.categories.cards.some((c) => c.image === existing.url) ||
+    Object.values(content.newArrivals.tabImages ?? {}).includes(existing.url) ||
     content.seasonal.image === existing.url ||
     content.brand.image === existing.url;
   if (usedInCms) {
