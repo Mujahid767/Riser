@@ -19,6 +19,10 @@ import {
 function matchesTab(product: StoreProduct, category: string): boolean {
   if (category === "all") return true;
   if (category === SPECIAL_EDITION_SLUG) return isSpecialEdition(product.tags);
+  // "Baby Frocks" shows every frock: regular baby frocks and baby party frocks.
+  if (category === "baby-frock") {
+    return product.category === "baby-frock" || product.category === "baby-party-frock";
+  }
   return product.category === category;
 }
 
@@ -53,7 +57,7 @@ export default function NewArrivalsSection({
   const filteredProducts =
     activeTab === "all"
       ? fallbackPool.slice(0, maxProducts)
-      : allProducts.filter((p) => matchesTab(p, activeTab)).slice(0, maxProducts);
+      : allProducts.filter((p) => matchesTab(p, activeTab));
 
   // Resolve each card's cover photo: prefer admin-configured CMS photo + framing, else distinct fallback.
   const customTabUrls = copy.tabImages ?? {};
