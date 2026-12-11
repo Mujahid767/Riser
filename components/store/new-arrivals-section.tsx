@@ -47,7 +47,7 @@ export default function NewArrivalsSection({
       (!hiddenSet.has(tab.category) && allProducts.some((p) => matchesTab(p, tab.category)))
   );
 
-  const maxProducts = 24;
+  const maxProducts = 40;
   const highlighted = allProducts.filter((p) => p.isNew || p.isBestSeller);
   const fallbackPool =
     highlighted.length >= maxProducts
