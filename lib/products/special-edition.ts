@@ -8,6 +8,19 @@ export const SPECIAL_EDITION_TAG = "special-edition";
 export const SPECIAL_EDITION_SLUG = "special-edition";
 export const SPECIAL_EDITION_HREF_SLUG = "special-category";
 
+/** "Gift Edition" works exactly like Special Edition: a cross-category collection stored as a tag. */
+export const GIFT_EDITION_TAG = "gift-edition";
+export const GIFT_EDITION_SLUG = "gift-edition";
+
+export function isGiftEdition(tags?: readonly string[] | null): boolean {
+  return Array.isArray(tags) && tags.some((t) => t === GIFT_EDITION_TAG);
+}
+
+export function withGiftEditionTag(tags: readonly string[] | undefined, on: boolean): string[] {
+  const rest = (tags ?? []).filter((t) => t !== GIFT_EDITION_TAG);
+  return on ? [...rest, GIFT_EDITION_TAG] : rest;
+}
+
 export function isSpecialEditionCategory(category?: string | null): boolean {
   return category === SPECIAL_EDITION_SLUG || category === SPECIAL_EDITION_HREF_SLUG;
 }
@@ -20,6 +33,7 @@ export function normalizeStoreCategory(category?: string | null): string {
 export const NEW_ARRIVAL_TABS = [
   { label: "ALL NEW DROPS", category: "all" },
   { label: "SPECIAL EDITION", category: SPECIAL_EDITION_SLUG },
+  { label: "GIFT EDITION", category: GIFT_EDITION_SLUG },
   { label: "NAYRA & SKIRT", category: "nayra-dress-skirt" },
   { label: "BABY FROCKS", category: "baby-frock" },
   { label: "BABY PARTY FROCK", category: "baby-party-frock" },

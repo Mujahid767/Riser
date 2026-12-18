@@ -6,6 +6,8 @@ import ProductCard from "@/components/product/product-card";
 import type { SeedProduct } from "@/lib/utils/seed-products";
 import { cn } from "@/lib/utils";
 import {
+  GIFT_EDITION_SLUG,
+  isGiftEdition,
   isSpecialEdition,
   normalizeStoreCategory,
   SPECIAL_EDITION_SLUG,
@@ -14,6 +16,7 @@ import {
 const CATEGORIES = [
   { value: "all", label: "All Pieces" },
   { value: SPECIAL_EDITION_SLUG, label: "Special Edition" },
+  { value: GIFT_EDITION_SLUG, label: "Gift Edition" },
   { value: "nayra-dress-skirt", label: "Nayra & Skirt" },
   { value: "baby-frock", label: "Baby Frocks" },
   { value: "baby-party-frock", label: "Baby Party Frock" },
@@ -87,6 +90,8 @@ export default function ShopClient({
       items = items.filter((p) =>
         selectedCategory === SPECIAL_EDITION_SLUG
           ? isSpecialEdition(p.tags)
+          : selectedCategory === GIFT_EDITION_SLUG
+          ? isGiftEdition(p.tags)
           : p.category === selectedCategory
       );
     }

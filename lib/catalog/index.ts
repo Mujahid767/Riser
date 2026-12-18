@@ -2,7 +2,12 @@ import { cache } from "react";
 import prisma from "@/lib/db";
 import { normalizeSizeStock, type AdminProduct, type ProductColor } from "@/lib/products/types";
 import { normalizeImageFramingMap } from "@/lib/images/framing";
-import { isSpecialEdition, isSpecialEditionCategory } from "@/lib/products/special-edition";
+import {
+  GIFT_EDITION_SLUG,
+  isGiftEdition,
+  isSpecialEdition,
+  isSpecialEditionCategory,
+} from "@/lib/products/special-edition";
 import { SEED_PRODUCTS, type SeedProduct } from "@/lib/utils/seed-products";
 import { Decimal } from "@prisma/client/runtime/library";
 
@@ -155,6 +160,9 @@ export function filterByCategory(
           p.category === "two-piece-kids" || p.category === "adult-two-piece"
       );
     default:
+      if (category === GIFT_EDITION_SLUG) {
+        return list.filter((p) => isGiftEdition(p.tags));
+      }
       if (isSpecialEditionCategory(category)) {
         return list.filter((p) => isSpecialEdition(p.tags));
       }

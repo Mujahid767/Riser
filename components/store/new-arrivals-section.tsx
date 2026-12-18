@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import type { SiteContent } from "@/lib/cms/types";
 import type { ImageFraming } from "@/lib/images/framing";
 import {
+  GIFT_EDITION_SLUG,
+  isGiftEdition,
   isSpecialEdition,
   NEW_ARRIVAL_TABS,
   SPECIAL_EDITION_SLUG,
@@ -19,6 +21,7 @@ import {
 function matchesTab(product: StoreProduct, category: string): boolean {
   if (category === "all") return true;
   if (category === SPECIAL_EDITION_SLUG) return isSpecialEdition(product.tags);
+  if (category === GIFT_EDITION_SLUG) return isGiftEdition(product.tags);
   // "Baby Frocks" shows every frock: regular baby frocks and baby party frocks.
   if (category === "baby-frock") {
     return product.category === "baby-frock" || product.category === "baby-party-frock";
@@ -44,6 +47,7 @@ export default function NewArrivalsSection({
     (tab) =>
       tab.category === "all" ||
       tab.category === SPECIAL_EDITION_SLUG ||
+      tab.category === GIFT_EDITION_SLUG ||
       (!hiddenSet.has(tab.category) && allProducts.some((p) => matchesTab(p, tab.category)))
   );
 
@@ -122,7 +126,8 @@ export default function NewArrivalsSection({
         >
           {visibleTabs.map((tab) => {
             const active = activeTab === tab.category;
-            const special = tab.category === SPECIAL_EDITION_SLUG;
+            const special =
+              tab.category === SPECIAL_EDITION_SLUG || tab.category === GIFT_EDITION_SLUG;
             const cover = resolvedCovers.get(tab.category);
             return (
               <button
@@ -208,10 +213,10 @@ export default function NewArrivalsSection({
         ) : (
           <div className="border border-white/10 bg-[#0c0c11] p-10 text-center space-y-3">
             <p className="text-xs font-mono tracking-[0.2em] uppercase text-amber-300">
-              SPECIAL EDITION CURATION
+              {activeTab === GIFT_EDITION_SLUG ? "GIFT EDITION CURATION" : "SPECIAL EDITION CURATION"}
             </p>
             <p className="text-sm text-neutral-300 max-w-md mx-auto">
-              Our Special Edition pieces are coming shortly. Explore all new drops in the meantime.
+              Our {activeTab === GIFT_EDITION_SLUG ? "Gift Edition" : "Special Edition"} pieces are coming shortly. Explore all new drops in the meantime.
             </p>
             <button
               type="button"
