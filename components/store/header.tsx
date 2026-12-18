@@ -15,7 +15,9 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/lib/cart/cart-store";
-import { SPECIAL_EDITION_HREF_SLUG } from "@/lib/products/special-edition";
+import { GIFT_EDITION_SLUG, SPECIAL_EDITION_HREF_SLUG } from "@/lib/products/special-edition";
+
+const GIFT_EDITION_HREF = `/shop?category=${GIFT_EDITION_SLUG}`;
 
 const SPECIAL_EDITION_HREF = `/shop?category=${SPECIAL_EDITION_HREF_SLUG}`;
 
@@ -27,6 +29,10 @@ const NAV_LINKS = [
   {
     label: "SPECIAL EDITION",
     href: SPECIAL_EDITION_HREF,
+  },
+  {
+    label: "GIFT EDITION",
+    href: GIFT_EDITION_HREF,
   },
   {
     label: "NAYRA & SKIRT",
@@ -292,6 +298,14 @@ export default function Header() {
                 </Link>
                 <span>•</span>
                 <Link
+                  href={GIFT_EDITION_HREF}
+                  onClick={() => setIsSearchOpen(false)}
+                  className="text-neutral-300 hover:text-white underline underline-offset-4 shrink-0"
+                >
+                  Gift Edition
+                </Link>
+                <span>•</span>
+                <Link
                   href="/shop?category=nayra-dress-skirt"
                   onClick={() => setIsSearchOpen(false)}
                   className="text-neutral-400 hover:text-white underline underline-offset-4 shrink-0"
@@ -377,6 +391,15 @@ export default function Header() {
                         className="text-amber-300 hover:text-amber-200 flex items-center justify-between py-1"
                       >
                         <span>Special Edition</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href={GIFT_EDITION_HREF}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="text-amber-300 hover:text-amber-200 flex items-center justify-between py-1"
+                      >
+                        <span>Gift Edition</span>
                       </Link>
                     </li>
                     <li>
