@@ -24,7 +24,7 @@ const bodySchema = z.object({
   customerPhone: z.string().trim().max(20),
   customerEmail: z.union([z.literal(""), z.string().trim().email("Enter a valid email").max(200)]).optional(),
   district: z.enum(DISTRICTS, { error: "Select your district" }),
-  area: z.string().trim().min(2, "Enter your thana / area").max(100),
+  area: z.string().trim().max(100).optional().default(""),
   addressLine: z.string().trim().min(5, "Enter your full address").max(500),
   // Only COD until a bKash/Nagad gateway is connected — an "unpaid bKash" order would be misleading.
   paymentMethod: z.literal("COD"),
@@ -269,7 +269,7 @@ export async function POST(request: Request) {
         customerName: body.customerName,
         customerPhone: phone,
         customerEmail: body.customerEmail || undefined,
-        address: `${body.addressLine}, ${body.area}`,
+        address: body.area ? `${body.addressLine}, ${body.area}` : body.addressLine,
         district: body.district,
         items: orderItems,
         subtotal,

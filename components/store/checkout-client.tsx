@@ -122,7 +122,6 @@ export default function CheckoutClient() {
     if (!/^(\+?88)?01[3-9]\d{8}$/.test(fields.customerPhone.replace(/[\s\-()]/g, "")))
       clientErrors.customerPhone = "Enter a valid mobile number (01XXXXXXXXX)";
     if (!fields.district) clientErrors.district = "Select your district";
-    if (fields.area.trim().length < 2) clientErrors.area = "Enter your thana / area";
     if (fields.addressLine.trim().length < 5) clientErrors.addressLine = "Enter your full address";
     if (Object.keys(clientErrors).length) {
       setErrors(clientErrors);
@@ -326,7 +325,7 @@ export default function CheckoutClient() {
                   <FieldError message={errors.district} />
                 </div>
                 <div>
-                  <label htmlFor="area" className={labelClass}>Thana / Area *</label>
+                  <label htmlFor="area" className={labelClass}>Thana / Area (optional)</label>
                   <input id="area" autoComplete="address-level2" value={fields.area} onChange={set("area")} placeholder="e.g. Dhanmondi" className="input-field" />
                   <FieldError message={errors.area} />
                 </div>
